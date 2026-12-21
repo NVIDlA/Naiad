@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Tideway.App.Views.LiveConnectionsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="using:Tideway.App.Views">
+
+    <Grid Padding="20,16,20,18" RowDefinitions="Auto,Auto,*">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10" Margin="0,0,0,12">
+            <TextBox x:Name="FilterBox" PlaceholderText="按应用、进程、域名、规则或出站节点实时过滤..."
+                     TextChanged="OnFilterChanged" />
+            <ToggleButton x:Name="PauseBtn" Grid.Column="1" Content="暂停刷新" Click="OnPauseClick" />
+            <Button Grid.Column="2" Content="断开全部连接" Click="OnCloseAllClick" />
+            <Border Grid.Column="3" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="10,6" VerticalAlignment="Center">
+                <TextBlock x:Name="CountLabel" Text="0 条活跃连接" FontSize="12" />
+            </Border>
+        </Grid>
+
+        <!-- 表头（弹性列宽自适应任意分辨率） -->
+        <Border Grid.Row="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="12,6" Margin="0,0,0,8">
+            <Grid ColumnDefinitions="1.3*,2.2*,1.2*,0.9*,0.9*,112" ColumnSpacing="8">
+                <TextBlock Grid.Column="0" Text="应用 / 进程" FontSize="12" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="目标域名 / 端口" FontSize="12" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="2" Text="出站链路" FontSize="12" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="3" Text="实时速率" FontSize="12" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="4" Text="累计流量" FontSize="12" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="5" Text="快捷操作" FontSize="12" FontWeight="SemiBold" />
+            </Grid>
+        </Border>
+
+        <!-- 禁用整列入场动画 + ObservableCollection 原地更新，彻底消除刷新闪烁 -->
+        <ListView x:Name="ConnListView" Grid.Row="2" SelectionMode="None">
+            <ListView.ItemContainerTransitions>
+                <TransitionCollection />
+            </ListView.ItemContainerTransitions>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0,0,0,4" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="views:LiveConnRowView">
+                    <Border Style="{StaticResource CompactCardStyle}" Padding="12,7">
+                        <Grid ColumnDefinitions="1.3*,2.2*,1.2*,0.9*,0.9*,112" ColumnSpacing="8">
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind AppDisplayName, Mode=OneWay}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{x:Bind ProcessName, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind TargetText, Mode=OneWay}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{x:Bind RuleText, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind NodeText, Mode=OneWay}" FontWeight="SemiBold" FontSize="12" Foreground="{x:Bind OutboundBrush, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{x:Bind GroupText, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind DownSpeedText, Mode=OneWay}" FontSize="12" Typography.NumeralAlignment="Tabular" />
+                                <TextBlock Text="{x:Bind UpSpeedText, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Typography.NumeralAlignment="Tabular" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind DownTotalText, Mode=OneWay}" FontSize="12" Typography.NumeralAlignment="Tabular" />
+                                <TextBlock Text="{x:Bind UpTotalText, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Typography.NumeralAlignment="Tabular" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Button Content="直连" FontSize="11" Padding="7,3" Tag="{x:Bind Id}" Click="OnQuickDirectConnClick" />
+                                <Button Content="断开" FontSize="11" Padding="7,3" Tag="{x:Bind Id}" Click="OnCloseConnClick" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</Page>

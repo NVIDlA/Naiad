@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Tideway.App.Views.AnalyticsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Tideway.App.Controls"
+    xmlns:views="using:Tideway.App.Views">
+
+    <ScrollViewer Padding="24,18,24,24" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16">
+            <!-- 时间范围与维度栏（分两行防小窗挤压） -->
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                        <ToggleButton x:Name="RangeToday" Content="今日" IsChecked="True" Click="OnRangeClick" Padding="11,5" CornerRadius="6" />
+                        <ToggleButton x:Name="RangeYesterday" Content="昨日" Click="OnRangeClick" Padding="11,5" CornerRadius="6" />
+                        <ToggleButton x:Name="Range7d" Content="近 7 天" Click="OnRangeClick" Padding="11,5" CornerRadius="6" />
+                        <ToggleButton x:Name="Range30d" Content="近 30 天" Click="OnRangeClick" Padding="11,5" CornerRadius="6" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="导出 CSV" Click="OnExportCsvClick" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ToggleButton x:Name="DimApp" Content="按应用" IsChecked="True" Click="OnDimClick" Padding="10,4" CornerRadius="6" FontSize="12" />
+                    <ToggleButton x:Name="DimDomain" Content="按域名" Click="OnDimClick" Padding="10,4" CornerRadius="6" FontSize="12" />
+                    <ToggleButton x:Name="DimPolicy" Content="按策略组/节点" Click="OnDimClick" Padding="10,4" CornerRadius="6" FontSize="12" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- 时段汇总卡片 -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="区间代理总流量" Style="{StaticResource CaptionMutedStyle}" />
+                        <TextBlock x:Name="SumProxyText" Text="0 B" FontSize="22" FontWeight="SemiBold" Foreground="#0078D4" />
+                        <TextBlock x:Name="SumProxyDetail" Text="↓ 0 B · ↑ 0 B" Style="{StaticResource CaptionMutedStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="区间直连总流量" Style="{StaticResource CaptionMutedStyle}" />
+                        <TextBlock x:Name="SumDirectText" Text="0 B" FontSize="22" FontWeight="SemiBold" Foreground="#10B981" />
+                        <TextBlock x:Name="SumDirectDetail" Text="↓ 0 B · ↑ 0 B" Style="{StaticResource CaptionMutedStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="总计与直连省流率" Style="{StaticResource CaptionMutedStyle}" />
+                        <TextBlock x:Name="SumGrandText" Text="0 B" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock x:Name="SumSavedText" Text="直连省流 0%" Style="{StaticResource CaptionMutedStyle}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 双色堆叠柱状趋势图 -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="流量时段趋势分布" Style="{StaticResource SectionTitleStyle}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Border Width="10" Height="10" CornerRadius="2" Background="#0078D4" />
+                                <TextBlock Text="代理" FontSize="12" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Border Width="10" Height="10" CornerRadius="2" Background="#10B981" />
+                                <TextBlock Text="直连" FontSize="12" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                    <controls:StackedTrafficBarChart x:Name="BarChart" Height="180" />
+                </StackPanel>
+            </Border>
+
+            <!-- 明细排行榜 -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock x:Name="RankHeader" Text="应用流量排行榜" Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Name="EmptyRankHint" Text="该时段暂无记录" Style="{StaticResource CaptionMutedStyle}" Visibility="Collapsed" />
+
+                    <ItemsRepeater x:Name="RankRepeater">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="6" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="views:AnalyticsRankRow">
+                                <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="12,8">
+                                    <Grid ColumnDefinitions="28,240,*,Auto,Auto" ColumnSpacing="12">
+                                        <TextBlock Grid.Column="0" Text="{x:Bind Rank}" FontWeight="SemiBold"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{x:Bind Subtitle}" FontSize="11"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind ProxyCol}" FontSize="12" Foreground="#0078D4" />
+                                            <TextBlock Text="{x:Bind DirectCol}" FontSize="12" Foreground="#10B981" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="3" Text="{x:Bind TotalCol}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="4" Text="{x:Bind ConnCol}" FontSize="11"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

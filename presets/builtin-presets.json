@@ -1,0 +1,88 @@
+[
+  {
+    "id": "steam-split",
+    "version": "1.0.0",
+    "iconGlyph": "\uE7FC",
+    "name": {
+      "zh-CN": "Steam 商店代理 + 下载直连",
+      "zh-TW": "Steam 商店代理 + 下載直連",
+      "en-US": "Steam Store Proxy + Direct Download"
+    },
+    "description": {
+      "zh-CN": "让 Steam 商店、社区和登录走代理，同时把游戏下载 CDN 强制走直连，跑满宽带且不消耗代理流量。",
+      "zh-TW": "讓 Steam 商店、社群與登入走代理，同時將遊戲下載 CDN 強制直連，跑滿頻寬且不消耗代理流量。",
+      "en-US": "Routes Steam store/community through proxy while forcing game download CDNs direct to save quota and maximize speed."
+    },
+    "rules": [
+      { "scope": "AppAndTarget", "processNames": ["steam.exe", "steamwebhelper.exe"], "matchType": "DomainSuffix", "targetValue": "steamcontent.com", "action": "Direct", "priority": 10 },
+      { "scope": "AppAndTarget", "processNames": ["steam.exe", "steamwebhelper.exe"], "matchType": "DomainSuffix", "targetValue": "dl.steam.clngaa.com", "action": "Direct", "priority": 11 },
+      { "scope": "AppAndTarget", "processNames": ["steam.exe", "steamwebhelper.exe"], "matchType": "DomainSuffix", "targetValue": "st.dl.eccdnx.com", "action": "Direct", "priority": 12 },
+      { "scope": "AppAndTarget", "processNames": ["steam.exe", "steamwebhelper.exe"], "matchType": "DomainSuffix", "targetValue": "st.dl.bscstorage.net", "action": "Direct", "priority": 13 },
+      { "scope": "AppAndTarget", "processNames": ["steam.exe", "steamwebhelper.exe"], "matchType": "DomainSuffix", "targetValue": "steampowered.com", "action": "Proxy", "policyGroup": "{DEFAULT_PROXY}", "priority": 20 },
+      { "scope": "AppAndTarget", "processNames": ["steam.exe", "steamwebhelper.exe"], "matchType": "DomainSuffix", "targetValue": "steamcommunity.com", "action": "Proxy", "policyGroup": "{DEFAULT_PROXY}", "priority": 21 }
+    ]
+  },
+  {
+    "id": "cn-downloaders",
+    "version": "1.0.0",
+    "iconGlyph": "\uE896",
+    "name": {
+      "zh-CN": "国内下载器与网盘强制直连",
+      "zh-TW": "國內下載器與網盤強制直連",
+      "en-US": "Direct Download Managers & Cloud Drives"
+    },
+    "description": {
+      "zh-CN": "阻止迅雷、百度网盘、阿里云盘、夸克网盘、qBittorrent 等大流量下载软件误走代理通道。",
+      "zh-TW": "防止迅雷、百度網盤、阿里雲盤、夸克網盤、qBittorrent 等大流量下載軟體誤走代理通道。",
+      "en-US": "Prevents Thunder, Baidu Netdisk, Aliyun Drive, Quark Drive, and qBittorrent from consuming proxy traffic."
+    },
+    "rules": [
+      { "scope": "App", "processNames": ["Thunder.exe", "DownloadSDKServer.exe"], "matchType": "None", "action": "Direct", "priority": 50 },
+      { "scope": "App", "processNames": ["BaiduNetdisk.exe", "BaiduNetdiskHost.exe"], "matchType": "None", "action": "Direct", "priority": 51 },
+      { "scope": "App", "processNames": ["aDrive.exe"], "matchType": "None", "action": "Direct", "priority": 52 },
+      { "scope": "App", "processNames": ["QuarkCloudDrive.exe"], "matchType": "None", "action": "Direct", "priority": 53 },
+      { "scope": "App", "processNames": ["qbittorrent.exe"], "matchType": "None", "action": "Direct", "priority": 54 }
+    ]
+  },
+  {
+    "id": "game-launchers-dl",
+    "version": "1.0.0",
+    "iconGlyph": "\uE7F8",
+    "name": {
+      "zh-CN": "Epic / 战网 / EA 下载直连",
+      "zh-TW": "Epic / 戰網 / EA 下載直連",
+      "en-US": "Epic / Battle.net / EA Direct Downloads"
+    },
+    "description": {
+      "zh-CN": "将 Epic Games、暴雪战网与 EA App 的游戏包下载流量导向直连，避免动辄几十 GB 消耗节点流量。",
+      "zh-TW": "將 Epic Games、暴雪戰網與 EA App 的遊戲包下載流量導向直連，避免動輒數十 GB 消耗節點流量。",
+      "en-US": "Routes large game download traffic from Epic Games, Battle.net, and EA App directly without proxy."
+    },
+    "rules": [
+      { "scope": "AppAndTarget", "processNames": ["EpicGamesLauncher.exe"], "matchType": "DomainSuffix", "targetValue": "download.epicgames.com", "action": "Direct", "priority": 30 },
+      { "scope": "AppAndTarget", "processNames": ["EpicGamesLauncher.exe"], "matchType": "DomainSuffix", "targetValue": "fastly-download.epicgames.com", "action": "Direct", "priority": 31 },
+      { "scope": "AppAndTarget", "processNames": ["Agent.exe", "Battle.net.exe"], "matchType": "DomainSuffix", "targetValue": "blzddist1-a.akamaihd.net", "action": "Direct", "priority": 32 },
+      { "scope": "AppAndTarget", "processNames": ["EABackgroundService.exe", "EADesktop.exe"], "matchType": "DomainSuffix", "targetValue": "origin-a.akamaihd.net", "action": "Direct", "priority": 33 }
+    ]
+  },
+  {
+    "id": "ms-store-update",
+    "version": "1.0.0",
+    "iconGlyph": "\uE777",
+    "name": {
+      "zh-CN": "Windows 更新与微软商店下载直连",
+      "zh-TW": "Windows 更新與微軟商店下載直連",
+      "en-US": "Windows Update & MS Store Direct"
+    },
+    "description": {
+      "zh-CN": "系统更新包和微软商店/Xbox 应用大体积下载直连，防止后台更新偷跑代理流量。",
+      "zh-TW": "系統更新包與微軟商店/Xbox 應用大體積下載直連，防止後台更新偷跑代理流量。",
+      "en-US": "Forces Windows Update and Microsoft Store/Xbox payload downloads direct to stop silent proxy drain."
+    },
+    "rules": [
+      { "scope": "GlobalTarget", "processNames": [], "matchType": "DomainSuffix", "targetValue": "download.windowsupdate.com", "action": "Direct", "priority": 40 },
+      { "scope": "GlobalTarget", "processNames": [], "matchType": "DomainSuffix", "targetValue": "delivery.mp.microsoft.com", "action": "Direct", "priority": 41 },
+      { "scope": "GlobalTarget", "processNames": [], "matchType": "DomainSuffix", "targetValue": "tlu.dl.delivery.mp.microsoft.com", "action": "Direct", "priority": 42 }
+    ]
+  }
+]

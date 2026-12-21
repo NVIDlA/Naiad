@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="r3_rightGrad" x1="56" y1="16" x2="104" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E88D8"/>
+      <stop offset="100%" stop-color="#0B4F8A"/>
+    </linearGradient>
+    <linearGradient id="r3_leftGrad" x1="24" y1="24" x2="72" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38B6C8"/>
+      <stop offset="100%" stop-color="#0F7CA8"/>
+    </linearGradient>
+    <linearGradient id="r3_glassLayer" x1="24" y1="22" x2="92" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62"/>
+      <stop offset="52%" stop-color="#E8F6FC" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#CBE8F7" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="r3_glassRim" x1="26" y1="20" x2="90" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.94"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="r3_outerRim" x1="36" y1="14" x2="96" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#07345E" stop-opacity="0.18"/>
+    </linearGradient>
+    <filter id="r3_frost" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <filter id="r3_foldShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+    <filter id="r3_baseShadow" x="-15%" y="-12%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+
+    <path id="r3_dropShape" d="M64 14 C64 14 26 55 26 81 C26 101.99 43.01 119 64 119 C84.99 119 102 101.99 102 81 C102 55 64 14 64 14 Z"/>
+    <path id="r3_glassFacet" d="M64 14 C64 14 26 55 26 81 C26 98 37 112 52 117 C45 96 54 78 68 65 C81 53 84 36 64 14 Z"/>
+    <clipPath id="r3_dropClip">
+      <use href="#r3_dropShape"/>
+    </clipPath>
+    <clipPath id="r3_facetClip">
+      <use href="#r3_glassFacet"/>
+    </clipPath>
+
+    <g id="r3_dualBase">
+      <use href="#r3_dropShape" fill="url(#r3_rightGrad)"/>
+      <path d="M64 14 C64 14 26 55 26 81 C26 101.99 43.01 119 64 119 C69 119 73 118 77 116 C56 100 54 74 72 54 C80 45 77 28 64 14 Z" fill="url(#r3_leftGrad)"/>
+    </g>
+  </defs>
+
+  <g filter="url(#r3_baseShadow)">
+    <g clip-path="url(#r3_dropClip)">
+      <use href="#r3_dualBase"/>
+      <use href="#r3_glassFacet" transform="translate(5 3)" fill="#06294A" opacity="0.26" filter="url(#r3_foldShadow)"/>
+      <g clip-path="url(#r3_facetClip)">
+        <use href="#r3_dualBase" filter="url(#r3_frost)"/>
+        <use href="#r3_glassFacet" fill="url(#r3_glassLayer)"/>
+      </g>
+      <path d="M52 117 C45 96 54 78 68 65 C81 53 84 36 64 14" stroke="url(#r3_glassRim)" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+    <path d="M64 15 C64 15 26.8 55.4 26.8 81 C26.8 101.55 43.45 118.2 64 118.2 C84.55 118.2 101.2 101.55 101.2 81 C101.2 55.4 64 15 64 15 Z" stroke="url(#r3_outerRim)" stroke-width="1.2"/>
+  </g>
+</svg>

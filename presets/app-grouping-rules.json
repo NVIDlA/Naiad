@@ -1,0 +1,16 @@
+[
+  { "groupKey": "builtin:steam", "displayName": "Steam", "processes": ["steam.exe", "steamwebhelper.exe", "steamservice.exe", "gameoverlayui.exe"] },
+  { "groupKey": "builtin:chrome", "displayName": "Google Chrome", "processes": ["chrome.exe"] },
+  { "groupKey": "builtin:edge", "displayName": "Microsoft Edge", "processes": ["msedge.exe"] },
+  { "groupKey": "builtin:firefox", "displayName": "Mozilla Firefox", "processes": ["firefox.exe"] },
+  { "groupKey": "builtin:discord", "displayName": "Discord", "processes": ["discord.exe"] },
+  { "groupKey": "builtin:telegram", "displayName": "Telegram", "processes": ["telegram.exe"] },
+  { "groupKey": "builtin:wechat", "displayName": "WeChat", "processes": ["wechat.exe", "weixin.exe", "wechatappex.exe"] },
+  { "groupKey": "builtin:qq", "displayName": "QQ", "processes": ["qq.exe", "qqmusic.exe"] },
+  { "groupKey": "builtin:vscode", "displayName": "Visual Studio Code", "processes": ["code.exe"] },
+  { "groupKey": "builtin:thunder", "displayName": "迅雷 (Thunder)", "processes": ["thunder.exe", "downloadsdkserver.exe", "xlserviceplatform.exe"] },
+  { "groupKey": "builtin:baidunetdisk", "displayName": "百度网盘", "processes": ["baidunetdisk.exe", "baidunetdiskhost.exe", "baidunetdiskrender.exe"] },
+  { "groupKey": "builtin:epic", "displayName": "Epic Games", "processes": ["epicgameslauncher.exe", "epicwebhelper.exe"] },
+  { "groupKey": "builtin:battlenet", "displayName": "Battle.net", "processes": ["battle.net.exe", "agent.exe"] },
+  { "groupKey": "builtin:clash-inner", "displayName": "Clash Core (Inner)", "processes": ["verge-mihomo.exe", "mihomo.exe", "clash-verge.exe"] }
+]

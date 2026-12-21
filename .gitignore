@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+.vscode/
+.dotnet/
+*.user
+*.suo
+*.db
+*.db-shm
+*.db-wal
+TestResults/
+publish/
+artifacts/
+*.zip
+*.log
+PROJECT_DOCUMENTATION.md
