@@ -70,6 +70,7 @@ dotnet build src/Tideway.App/Tideway.App.csproj -c Release -p:Platform=x64
 
 ## 后续可能加入的功能
 
+- 自动检查更新与一键更新
 - 适配更多 Clash / Mihomo 类客户端
 - 异常流量消耗提醒
 - 免 TUN 的透明分流方案探索
