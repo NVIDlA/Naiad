@@ -1,44 +1,61 @@
 <p align="center">
-  <img src="assets/naiad-icon.svg" width="96" height="96" alt="水泽 Naiad Logo" />
+  <img src="assets/naiad-icon.svg" width="88" height="88" alt="水泽 Naiad Logo" />
 </p>
 
-<h1 align="center">水泽 · 应用分流与流量统计</h1>
-<p align="center"><strong>Naiad · Per-App Routing &amp; Traffic Stats</strong></p>
+<h1 align="center">水泽 · Naiad</h1>
+<p align="center"><strong>面向 Windows 11 的原生 WinUI 3 应用分流与流量统计伴侣</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2011%20%2F%20WinUI%203-0078D4" alt="Platform" />
   <img src="https://img.shields.io/badge/.NET-8.0-512BD4" alt=".NET 8" />
+  <img src="https://img.shields.io/badge/Client-Clash%20Verge%20Rev%202.x%20Only-orange" alt="Clash Verge Rev 2.x Only" />
 </p>
+
+> [!IMPORTANT]
+> **兼容性提醒：当前版本（`v0.1.0`）目前仅正式支持 `Clash Verge Rev 2.x`（Mihomo 内核）。**  
+> 本项目的零配置 Named Pipe 自动发现与 `Merge.yaml` 安全规则托管均围绕 Clash Verge Rev 2.x 实机适配。其他代理客户端（`ClashSharp`、`Mihomo Party`、`Clash Nyanpasu` 等）暂未完整适配，将在后续版本逐步扩展。
 
 ---
 
-**水泽（Naiad）** 是一款面向 Windows 11 的现代化原生 **应用分流与流量统计伴侣工具**，当前 v1.x 深度对接 Clash / Mihomo 生态（免驱动、零配置直连），v2.0 规划可选的**免 TUN WinDivert 透明拦截引擎**。
+## 核心功能一览
 
-## 核心特性
+- **零配置直连**：自动发现并免密钥连接 `Clash Verge Rev 2.x` 内核，无需手动开启 HTTP 外部控制。
+- **应用级 & 子域名精细分流**：一键设置单个软件 `直连 / 指定策略组代理 / 阻断`，并可钻取软件内部域名单独分流（例如 Steam 商店走代理、游戏下载走直连）。
+- **代理 vs 直连流量统计**：精准统计每个软件与域名的实时网速和历史流量（SQLite 持久化 + CSV 导出），一眼定位偷跑流量的应用。
+- **安全配置托管**：仅修改 `Merge.yaml` 内独立托管区块，100% 保留原有规则；写入前自动快照留档，热重载失败自动回滚。
+- **原生 WinUI 3 体验**：Windows 11 Mica 材质、响应式双栏/单栏布局、简/繁/英三语切换、最小化到系统托盘释放内存。
 
-- **零配置自动对接 Clash Verge Rev 2.x**：原生通过 Windows Named Pipe 免密钥直连 Mihomo 内核（无需手动开启 HTTP External Controller），同时支持手动 HTTP API 兜底。
-- **应用级 + 应用内子请求精细分流**：
-  - 自动抓取已安装 Win32 / Microsoft Store 应用与高清图标，自动归组多进程软件（如 Steam、Chrome、Edge 等）；
-  - 既可整软设为 `直连 / 代理(指定策略组) / 阻断`，也可钻取软件内部具体请求的域名（例如 **Steam 商店走代理、游戏下载 `*.steamcontent.com` 走直连**）；
-  - 安全托管区块注入 `Merge.yaml`（100% 保留原有自定义规则 + 每次修改自动留档快照支持筛选与一键无损恢复 + 内存 payload 毫秒热重载失败自动回滚 + 可选立即断开旧连接止损）。
-- **精确代理 vs 直连流量透视**：
-  - 双保险进程识别（Mihomo 进程字段 + Win32 `GetExtendedTcpTable` 本地端口反查）；
-  - 实时 60 秒代理/直连双轨速率曲线 + SQLite 长期按小时/按天统计（按应用、按域名、按策略组排行 + CSV 导出）。
-- **微软新款原生 UI & 多分辨率响应式自适应**：
-  - 纯原生 WinUI 3 + Windows 11 Mica 材质，自动跟随深浅色；
-  - 跨屏 DPI/分辨率感知的动态最小窗口限制 + 半屏单栏/宽屏双栏无缝切换；
-  - 简体中文 / 繁體中文 / English 三语热切换；关闭窗口自动隐藏至系统托盘并释放 UI 内存。
+<details>
+<summary><strong>点击展开：功能详细介绍与页面说明</strong></summary>
 
-## 路线图
+### 6 大功能页面
+1. **概览仪表盘**：实时连接状态、系统代理与 `规则 / 全局 / 直连` 快捷切换、60 秒代理/直连双轨实时波形图、今日耗流 Top 8 应用排行。
+2. **应用与分流**：自动扫描本机已安装 Win32 / Microsoft Store 应用与高清图标，自动归组多进程软件（如 Steam、Chrome、Edge 等）；点击软件可钻取实时/历史域名生成 `AND` 复合规则，并支持立即断开旧连接按新规则重连。
+3. **流量统计中心**：支持 `今日 / 昨日 / 近 7 天 / 近 30 天` 与 `按应用 / 按域名 / 按策略组` 多维堆叠趋势图、明细排行及 CSV 导出。
+4. **预设与规则中心**：内置 4 套开箱即用预设（Steam 商店/下载分离、国内网盘与下载器直连、主流游戏平台下载直连、Windows 更新直连），支持预览注入 YAML 与手动热重载。
+5. **实时连接监视器**：原地无闪烁差量刷新，支持按进程/域名/规则/节点检索、单条切直连与断开连接。
+6. **设置与系统托盘**：历史 `Merge.yaml` 快照筛选与一键无损恢复、深浅色与三语热切换、开机静默自启；纯 Win32 轻量托盘支持悬停看网速与右键切换模式。
 
-- **v1.0**：Clash Verge Rev 2.x 零配置 Named Pipe 对接、可视化应用与子请求分流、精确流量统计、场景预设与备份回滚。
-- **v1.1**：扩展 `ClashSharp`（含 MCP 联动）、`Mihomo Party`、`Clash Nyanpasu` 专属适配器，支持异常偷跑流量 Toast 提醒。
-- **v2.0（规划）**：引入可选的**免 TUN WinDivert 透明拦截引擎**（含 DNS 关联与 TLS SNI / HTTP Host 嗅探），在不开启 Clash TUN 模式或配合其他 SOCKS5/HTTP 代理客户端时也能实现全软件级透明分流。
+### 底层技术保障
+- **双保险进程识别**：结合 Mihomo 进程字段与 Win32 `GetExtendedTcpTable` 本地端口反查，即使 Clash 默认 `find-process-mode: strict` 也能完整识别应用与图标。
+- **免管理员内存热重载**：通过 Mihomo 内存 `payload` 毫秒级热重载配置，规避服务模式路径校验限制。
+- **本地离线持久化**：所有流量统计与配置备份仅保存在本机 SQLite（WAL 模式）与本地目录，不上传任何配置或节点信息。
 
-## 快速构建与运行
+更多架构、协议与数据库设计细节请参阅 [`docs/`](docs/README.md)。
 
-需要 Windows 10 (19041+) / Windows 11 及 `.NET 8 SDK`：
+</details>
+
+---
+
+## 快速开始
+
+### 1. 直接使用（推荐）
+- **运行前提**：Windows 10 (19041+) / Windows 11 (x64)、已安装 [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0)、正在运行 **`Clash Verge Rev 2.x`**。
+- 前往 [Releases](../../releases) 下载最新版本，解压后双击 `Naiad.exe` 即可使用（已自包含 Windows App SDK 运行时）。
+
+### 2. 从源码构建
+需要 `.NET 8 SDK`（无需安装 Visual Studio）：
 
 ```powershell
 dotnet restore Tideway.sln
@@ -46,7 +63,15 @@ dotnet test tests/Tideway.Core.Tests/Tideway.Core.Tests.csproj
 dotnet build src/Tideway.App/Tideway.App.csproj -c Release -p:Platform=x64
 ```
 
-详细开发与架构规范见 [`docs/`](docs/README.md)。
+---
+
+## 路线图
+
+- **v0.1 ~ v1.0（当前）**：专注 `Clash Verge Rev 2.x` 深度适配、可视化精细分流、流量统计与安全回滚。
+- **v1.1（规划）**：新增 `ClashSharp`、`Mihomo Party`、`Clash Nyanpasu` 客户端适配与偷跑流量 Toast 提醒。
+- **v2.0（规划）**：引入可选的免 TUN **WinDivert 透明拦截引擎**，支持脱离 Clash TUN 或配合其他代理客户端实现全软件级分流。
+
+---
 
 ## 开源协议
 
