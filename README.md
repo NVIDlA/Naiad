@@ -68,11 +68,11 @@ dotnet build src/Tideway.App/Tideway.App.csproj -c Release -p:Platform=x64
 
 ---
 
-## 路线图
+## 后续可能加入的功能
 
-- **v0.1 ~ v1.0（当前）**：专注 `Clash Verge Rev 2.x` 深度适配、可视化精细分流、流量统计与安全回滚。
-- **v1.1（规划）**：新增 `ClashSharp`、`Mihomo Party`、`Clash Nyanpasu` 客户端适配与偷跑流量 Toast 提醒。
-- **v2.0（规划）**：引入可选的免 TUN **WinDivert 透明拦截引擎**，支持脱离 Clash TUN 或配合其他代理客户端实现全软件级分流。
+- 适配更多 Clash / Mihomo 类客户端
+- 异常流量消耗提醒
+- 免 TUN 的透明分流方案探索
 
 ---
 
