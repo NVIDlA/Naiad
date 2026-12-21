@@ -51,8 +51,11 @@
 ## 快速开始
 
 ### 1. 直接使用（推荐）
-- **运行前提**：Windows 10 (19041+) / Windows 11 (x64)、已安装 [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0)、正在运行 **`Clash Verge Rev 2.x`**。
-- 前往 [Releases](../../releases) 下载最新版本，解压后双击 `Naiad.exe` 即可使用（已自包含 Windows App SDK 运行时）。
+- **运行前提**：Windows 10 (19041+) / Windows 11 (x64)，正在运行 **`Clash Verge Rev 2.x`**。
+- **免装环境**：Release 提供的两个完整包均已内置 `.NET 8 Runtime` 与 `Windows App SDK`，**无需额外安装任何运行库**。
+- 前往 [Releases](../../releases) 按需下载：
+  - **`Naiad-v*-win-x64-Setup.exe`**（推荐）：标准安装版，双击向导安装，自动创建快捷方式并支持系统卸载。
+  - **`Naiad-v*-win-x64-Portable.zip`**：绿色便携版，解压后双击 `Naiad.exe` 即用。
 
 ### 2. 从源码构建
 需要 `.NET 8 SDK`（无需安装 Visual Studio）：

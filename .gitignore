@@ -10,6 +10,7 @@ obj/
 *.db-wal
 TestResults/
 publish/
+dist/
 artifacts/
 *.zip
 *.log

@@ -1,0 +1,192 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v0.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Resolve release tag and version
+        id: meta
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $ver = $tag.TrimStart('v', 'V')
+          if ($ver -notmatch '^\d+\.\d+\.\d+') {
+            throw "Invalid version tag '$tag'. Expected format like v0.1.0."
+          }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Resolved tag=$tag, version=$ver"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Run unit tests
+        shell: pwsh
+        run: |
+          dotnet test tests/Tideway.Core.Tests/Tideway.Core.Tests.csproj -c Release --verbosity normal
+
+      - name: Publish self-contained WinUI 3 app (win-x64)
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          dotnet publish src/Tideway.App/Tideway.App.csproj `
+            -c Release `
+            -r win-x64 `
+            -p:Platform=x64 `
+            -p:SelfContained=true `
+            -p:DebugType=None `
+            -p:DebugSymbols=false `
+            -p:Version=$ver `
+            -o publish/Naiad
+
+      - name: Verify self-contained publish output
+        shell: pwsh
+        run: |
+          $required = @(
+            'publish/Naiad/Naiad.exe',
+            'publish/Naiad/resources.pri',
+            'publish/Naiad/coreclr.dll',
+            'publish/Naiad/Microsoft.WindowsAppRuntime.dll',
+            'publish/Naiad/presets/builtin-presets.json',
+            'publish/Naiad/Localization/zh-CN.json',
+            'publish/Naiad/Assets/naiad.ico'
+          )
+          foreach ($f in $required) {
+            if (-not (Test-Path $f)) {
+              throw "Required publish artifact missing: $f"
+            }
+          }
+          $all = Get-ChildItem publish/Naiad -Recurse -File
+          $mb = [math]::Round(($all | Measure-Object Length -Sum).Sum / 1MB, 2)
+          Write-Host "Publish verified: $($all.Count) files, $mb MB uncompressed."
+
+      - name: Package Portable ZIP
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $src = (Resolve-Path 'publish/Naiad').Path
+          $zipPath = Join-Path (Resolve-Path 'dist').Path "Naiad-$tag-win-x64-Portable.zip"
+          if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+          [System.IO.Compression.ZipFile]::CreateFromDirectory($src, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+          Write-Host "Created $zipPath"
+
+      - name: Build Inno Setup Installer (Setup.exe)
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue)?.Source
+          if (-not $iscc -and (Test-Path 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe')) {
+            $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          }
+          if (-not $iscc -and (Test-Path 'C:\Program Files\Inno Setup 6\ISCC.exe')) {
+            $iscc = 'C:\Program Files\Inno Setup 6\ISCC.exe'
+          }
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          }
+          if (-not (Test-Path $iscc)) {
+            throw "Inno Setup compiler (ISCC.exe) not found."
+          }
+          $pubDir = (Resolve-Path 'publish/Naiad').Path
+          & $iscc "/DMyAppVersion=$ver" "/DPublishDir=$pubDir" "installer\Naiad.iss"
+          if ($LASTEXITCODE -ne 0) {
+            throw "ISCC.exe failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Generate SHA256SUMS and Release Notes
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $setupName = "Naiad-$tag-win-x64-Setup.exe"
+          $zipName   = "Naiad-$tag-win-x64-Portable.zip"
+          $setupFile = Get-Item "dist/$setupName"
+          $zipFile   = Get-Item "dist/$zipName"
+
+          $setupMb = [math]::Round($setupFile.Length / 1MB, 1)
+          $zipMb   = [math]::Round($zipFile.Length / 1MB, 1)
+
+          $setupHash = (Get-FileHash $setupFile.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $zipHash   = (Get-FileHash $zipFile.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+
+          @(
+            "$setupHash  $setupName",
+            "$zipHash  $zipName"
+          ) | Set-Content -Path "dist/SHA256SUMS.txt" -Encoding UTF8
+
+          $notes = @'
+          > [!IMPORTANT]
+          > **兼容性提醒**：当前版本目前仅正式支持并实机适配 **`Clash Verge Rev 2.x`（Mihomo 内核）**。
+
+          ## 水泽（Naiad）{{TAG}}
+
+          面向 Windows 10 (19041+) / Windows 11 (x64) 的原生 **WinUI 3 应用分流与流量统计伴侣**。  
+          本版本提供的安装包与便携包**均已内置 `.NET 8 Runtime` 与 `Windows App SDK`**，下载后直接运行，**无需额外安装任何运行库**。
+
+          ### 下载选择
+
+          | 文件名 | 类型 | 大小 | 说明 |
+          | :--- | :--- | :---: | :--- |
+          | `{{SETUP_NAME}}` | **完整安装版（推荐）** | ~{{SETUP_MB}} MB | 双击向导安装，支持开始菜单/桌面快捷方式与系统标准卸载，免装运行库 |
+          | `{{ZIP_NAME}}` | **完整便携版** | ~{{ZIP_MB}} MB | 绿色免安装，解压后双击 `Naiad.exe` 即可使用，免装运行库 |
+          | `SHA256SUMS.txt` | 校验文件 | — | 安装包与便携包的 SHA-256 校验值 |
+
+          ### 核心特性
+          - **零配置直连 Clash Verge Rev 2.x**：动态发现 Mihomo 命名管道，免密钥自动连接。
+          - **应用级 & 子域名精细分流**：一键配置软件直连 / 指定策略组代理 / 阻断，支持钻取应用内域名生成复合规则并立即断开旧连接重连。
+          - **代理 vs 直连流量统计**：双保险进程识别、60 秒实时双轨波形图、SQLite 长期统计与 CSV 导出。
+          - **安全托管与原生体验**：`Merge.yaml` 独立托管区块注入、自动快照备份与一键回滚；WinUI 3 Mica 界面、三语切换与轻量系统托盘。
+          '@
+          $notes = $notes.Replace('{{TAG}}', $tag).Replace('{{SETUP_NAME}}', $setupName).Replace('{{ZIP_NAME}}', $zipName).Replace('{{SETUP_MB}}', "$setupMb").Replace('{{ZIP_MB}}', "$zipMb")
+          $notes | Set-Content -Path "dist/release-notes.md" -Encoding UTF8
+
+      - name: Publish or Update GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $title = "Naiad $tag (水泽)"
+          $files = @(
+            "dist/Naiad-$tag-win-x64-Setup.exe",
+            "dist/Naiad-$tag-win-x64-Portable.zip",
+            "dist/SHA256SUMS.txt"
+          )
+
+          $PSNativeCommandUseErrorActionPreference = $false
+          gh release view $tag *> $null
+          $exists = ($LASTEXITCODE -eq 0)
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          if ($exists) {
+            Write-Host "Release $tag already exists, updating notes and assets..."
+            gh release edit $tag --title $title --notes-file dist/release-notes.md
+            gh release upload $tag @files --clobber
+          } else {
+            Write-Host "Creating new Release $tag..."
+            gh release create $tag @files --title $title --notes-file dist/release-notes.md
+          }
